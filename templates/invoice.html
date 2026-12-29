@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Factura {{ inv }}{% endblock %}{% block main %}
+<a class="back" href="/clienti/{{ inv.customer.id }}">{% icon 'arrow-left' %} {{ inv.customer.name }}</a>
+<div class="pagehead"><div><h1>Factura {{ inv }}</h1><p>Emisă pe {{ inv.issued|date:"d.m.Y" }} · {{ inv.customer.name }}</p></div>
+{% if r.eligible %}<a class="btn" href="/clienti/{{ inv.customer.id }}/mesaj?factura={{ inv.id }}">{% icon 'message-square-text' %} Pregătește mesaj</a>{% endif %}</div>
+<div class="grid">
+<div class="stack">
+<section class="panel pad stack">
+<div class="line"><h2>Sold {{ r.balance|lei }}</h2>{% include 'badge.html' %}</div>
+<div class="line">Total facturat <b>{{ inv.total|lei }}</b></div>
+<div class="line">Scadență <b>{{ inv.due|date:"j F Y" }}</b></div>
+{% if r.promise %}<div class="line">Promisiune pentru {{ r.promise.date|date:"d.m.Y" }} <b>{{ r.left|lei }}</b></div>{% endif %}
+{% if r.dispute %}<div class="notice">Dispută deschisă · {{ r.dispute.reason }}{% if r.promise %}. Promisiunea este suspendată.{% endif %}</div>{% endif %}
+</section>
+<details class="panel pad history"><summary>{% icon 'history' %} Istoricul facturii {% icon 'chevron-down' %}</summary>
+{% for e in history %}<div class="event"><b>{{ e.kind }}</b><p>{{ e.note }}</p><small>{{ e.when|date:"d.m.Y, H:i" }} · {{ e.author.get_full_name|default:e.author.username }}</small></div>{% endfor %}
+</details></div>
+<section class="panel pad transactions"><h2>Operațiuni</h2>
+{% if r.balance %}
+{% include 'operation.html' with code='pay' title='Adaugă plată' glyph='banknote' financial=True %}
+{% if not r.dispute %}
+{% include 'operation.html' with code='promise' title='Înregistrează promisiune' glyph='calendar-check' financial=True %}
+{% include 'operation.html' with code='open' title='Deschide dispută' glyph='circle-alert' field='Motivul disputei' %}
+{% endif %}{% endif %}
+{% if r.dispute %}{% include 'operation.html' with code='close' title='Rezolvă disputa' glyph='circle-check' field='Cum s-a rezolvat disputa?' %}{% endif %}
+{% include 'operation.html' with code='note' title='Adaugă notă' glyph='square-pen' field='Notă despre discuție' %}
+{% if user.manager and payments %}{% include 'operation.html' with code='void' title='Anulează o plată' glyph='refresh-cw' field='Motivul anulării' %}{% endif %}
+</section></div>{% endblock %}

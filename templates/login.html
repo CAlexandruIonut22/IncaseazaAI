@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Autentificare{% endblock %}
+{% block main %}<section class="login panel">
+<div class="login-hero">
+<div class="brand"><i>{% icon 'layers' %}</i>Încasează<span>AI</span></div>
+<h1>Ce facturi urmărești azi?</h1>
+<p>Vezi cine are de plătit, ce a promis fiecare client și cât ai putea încasa în următoarele 30 de zile.</p>
+{% if local %}<form method="post">{% csrf_token %}<button class="mintbtn" name="demo" value="1">Deschide demonstrația {% icon 'arrow-right' %}</button></form>
+<small>Date fictive{% if demo %} · {{ today|date:"j F Y" }}{% endif %}</small>{% endif %}
+</div>
+<form method="post" class="stack">{% csrf_token %}<h2>Autentificare</h2>
+{% if form.errors %}<p role="alert" class="error">Verifică numele de utilizator și parola.</p>{% endif %}
+<label>Utilizator<input name="username" autocomplete="username" value="{{ form.username.value|default:'' }}" required></label>
+<label>Parolă<input type="password" name="password" autocomplete="current-password" required></label>
+<button>Intră în cont {% icon 'arrow-right' %}</button>
+</form></section>{% endblock %}

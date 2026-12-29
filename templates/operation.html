@@ -1,0 +1,13 @@
+{% load ui %}
+<details name="operations" {% if active == code %}open{% endif %}><summary>{% icon glyph %}{{ title }}{% icon 'chevron-down' %}</summary>
+<form method="post" class="stack">{% csrf_token %}
+<input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="action" value="{{ code }}">
+{% if financial %}
+{% if code == 'promise' and r.promise %}<small>Noua promisiune o înlocuiește pe cea veche.</small>{% endif %}
+<label>Sumă în lei<input required inputmode="decimal" name="value" placeholder="0,00" {% if active == code %}value="{{ request.POST.value }}"{% endif %}></label>
+<label>{% if code == 'pay' %}Data plății{% else %}Data promisă{% endif %}
+<input type="date" name="date" required {% if code == 'pay' %}min="{{ inv.issued|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}"{% else %}min="{{ today|date:'Y-m-d' }}"{% endif %}></label>
+{% else %}
+{% if code == 'void' %}<label>Plată<select name="payment">{% for p in payments %}<option value="{{ p.id }}">{{ p.value|lei }} · {{ p.date|date:"d.m.Y" }} · #{{ p.id }}</option>{% endfor %}</select></label>{% endif %}
+<label>{{ field }}<textarea name="note" maxlength="500" required rows="3">{% if active == code %}{{ request.POST.note }}{% endif %}</textarea></label>
+{% endif %}<button>Salvează</button></form></details>

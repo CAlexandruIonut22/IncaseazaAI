@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}Import facturi{% endblock %}{% block main %}
+<div class="pagehead"><h1>Importă facturi</h1><a class="btn secondary" href="{% static 'facturi.csv' %}" download>{% icon 'download' %} Exemplu CSV</a></div>
+{% if batch %}
+<form method="post" class="stack">{% csrf_token %}<input type="hidden" name="batch" value="{{ batch.pk }}">
+<section class="panel pad stack">
+<h2>Asociază coloanele</h2>
+<div class="mapping">{% for name,idx in fields %}<label>{{ name|capfirst }}<select name="{{ name }}">{% for h in headers %}<option value="{{ forloop.counter0 }}" {% if forloop.counter0 == idx %}selected{% endif %}>{{ h }} ({{ forloop.counter }})</option>{% endfor %}</select></label>{% endfor %}</div>
+<div class="flex actions"><button class="secondary" name="action" value="check">Verifică asocierea</button><a href="/import">Alege alt fișier</a></div></section>
+<section class="panel pad stack">
+<h2>Previzualizare</h2>
+<div class="flex actions"><b>Noi ({{ new }})</b> Duplicate ({{ duplicates }}) · Conflicte ({{ conflicts }}) · Erori ({{ invalid }})</div>
+<div class="scroll"><table><thead><tr><th>Rând</th>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Rezultat</th></tr></thead>
+<tbody>{% for line,res in preview %}<tr><td>{{ line.0 }}</td>{% for v in line.1 %}<td>{{ v }}</td>{% endfor %}<td>{{ res.status }}</td></tr>{% endfor %}</tbody></table></div>
+<small>Primele {{ preview|length }} rânduri din {{ batch.results|length }}. Duplicatele se ignoră.</small>
+{% if errors %}<div role="alert" class="error"><strong>Import oprit. Nicio factură nu a fost salvată.</strong>
+{% for e in errors %}<p>Rândul {{ e.line }} · {{ e.reason }}</p>{% endfor %}</div>
+{% else %}<div><button name="action" value="save">{% icon 'check' %} Confirmă importul</button></div>{% endif %}</section></form>
+{% else %}
+<div class="grid"><form class="panel pad stack" method="post" enctype="multipart/form-data">{% csrf_token %}
+<h2>Alege fișierul</h2>
+<label class="upload">{% icon 'file-spreadsheet' %} CSV sau XLSX <small>Maximum 5 MB și 5.000 de facturi</small>
+<input type="file" name="file" accept=".csv,.xlsx" required></label>
+<button>Previzualizează facturile {% icon 'arrow-right' %}</button></form>
+<aside class="panel pad stack"><h2>Înainte de import</h2><p>Folosește totalul inițial în RON, cu două zecimale. Înregistrează separat plățile parțiale.</p><p>Pentru CSV, alege UTF-8 și separatorul punct și virgulă. În Excel, păstrează o singură foaie, fără formule.</p><p>Poți folosi date precum 2027-03-05 sau 05.03.2027.</p></aside></div>
+{% if recent %}<section class="panel pad recent"><h2>Importuri recente</h2>{% for b in recent %}<div class="entry">#{{ b.id }} · {{ b.created|date:"d.m.Y, H:i" }} · {{ b.author.username }}<b>{{ b.results|length }} rânduri</b></div>{% endfor %}</section>{% endif %}
+{% endif %}{% endblock %}

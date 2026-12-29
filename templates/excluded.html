@@ -1,0 +1,2 @@
+{% load ui %}<section class="panel pad"><h3>{{ title }}</h3>
+{% for r in rows %}<a href="/facturi/{{ r.invoice.id }}" class="entry">{{ r.customer.name }} · {{ r.invoice }}<b>{{ r.left|lei }}</b></a>{% empty %}<p>Nicio promisiune în această categorie.</p>{% endfor %}</section>

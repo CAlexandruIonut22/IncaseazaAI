@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Mesaj pentru {{ customer.name }}{% endblock %}
+{% block main %}
+<a href="/clienti/{{ customer.id }}" class="back">{% icon 'arrow-left' %} {{ customer.name }}</a>
+<div class="pagehead"><h1>Mesaj pentru {{ customer.name }}</h1></div>
+<div class="grid">
+<form class="panel pad stack" id="draft" method="post" action="/clienti/{{ customer.id }}/verifica">{% csrf_token %}
+<input type="hidden" name="signed" value="{{ signed }}">
+<label for="body">Mesaj editabil</label>
+<textarea id="body" rows="6" required>{{ body }}</textarea>
+<small>Aplicația nu trimite mesaje. Copiază textul și folosește canalul preferat.</small>
+<div id="result" role="status" hidden></div>
+<a id="regen" hidden href="/clienti/{{ customer.id }}">Regenerează din fișa clientului</a>
+<div class="flex actions"><button name="action" value="copy">{% icon 'copy' %} Copiază mesajul</button>
+<button name="action" value="contact" class="secondary">{% icon 'check-check' %} Confirmă contactul</button></div>
+</form>
+<aside class="panel pad stack"><h2>Facturi incluse</h2>
+{% for r in rows %}<div><a class="line" href="/facturi/{{ r.invoice.id }}">{{ r.invoice }}<b>{{ r.balance|lei }}</b></a><small>Scadență {{ r.invoice.due|date:"d.m.Y" }}</small></div>{% endfor %}
+<p>După ce ai luat legătura cu clientul, confirmă contactul. Îl vom scoate din lista de apeluri pentru restul zilei.</p></aside>
+</div>{% endblock %}

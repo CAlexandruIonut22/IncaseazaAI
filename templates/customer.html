@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ customer.name }}{% endblock %}{% block main %}
+<a href="/clienti" class="back">{% icon 'arrow-left' %} Clienți</a>
+<div class="pagehead"><div><h1>{{ customer.name }}</h1><p>Cod client {{ customer.code }}</p></div><h2>Sold total {{ balance|lei }}</h2></div>
+<div class="pair"><div class="panel pad"><h3>Ultima discuție</h3>
+{% if last %}<p>{{ last.when|date:"d.m.Y" }} · {{ last.kind }} · {{ last.invoice }}</p>{{ last.note }}
+{% else %}<p>Nu ai înregistrat nicio discuție.</p>{% endif %}</div>
+<div class="panel pad"><h3>Următoarea acțiune</h3>
+{% with r=rows.0 %}<p>{% if calls %}Pregătește mesajul pentru facturile selectate.{% elif r.state == 'promised' %}Verifică plata de {{ r.left|lei }} pe {{ r.promise.date|date:"j F Y" }}.{% elif r.state == 'dispute' %}Clarifică disputa pentru {{ r.invoice }}.{% elif r.state == 'contacted' %}Contact confirmat azi. Verifică mâine răspunsul.{% elif r.state == 'future' %}Verifică plata la scadență, pe {{ r.invoice.due|date:"j F Y" }}.{% else %}Toate facturile sunt achitate.{% endif %}</p>{% endwith %}
+</div></div>
+<form action="/clienti/{{ customer.id }}/mesaj" class="panel ledger">
+<div class="toolbar"><h2>Facturile clientului</h2>{% if calls %}<button>{% icon 'message-square-text' %} Pregătește mesaj</button>{% endif %}</div>
+{% include 'table.html' with select=True %}
+</form>{% endblock %}

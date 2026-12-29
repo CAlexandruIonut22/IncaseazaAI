@@ -1,0 +1,36 @@
+{% load static ui %}<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Registru{% endblock %} · ÎncaseazăAI</title>
+<meta name="application-name" content="IncaseazaAI">
+<link rel="icon" href="{% static 'icons/layers.svg' %}">
+<link rel="stylesheet" href="{% static 'style.css' %}">
+<script defer src="{% static 'app.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Sari la conținut</a>
+{% if user.is_authenticated %}
+<header><div class="wrap top">
+<a href="/azi" class="brand"><i>{% icon 'layers' %}</i>Încasează<span>AI</span></a>
+<nav aria-label="Navigare principală" id="nav">
+<a href="/azi" {% if section == "azi" %}aria-current="page"{% endif %}>{% icon 'layout-dashboard' %}Azi</a>
+<a href="/facturi" {% if section == "facturi" %}aria-current="page"{% endif %}>{% icon 'file-text' %}Facturi</a>
+<a href="/clienti" {% if section == "clienti" %}aria-current="page"{% endif %}>{% icon 'users' %}Clienți</a>
+<a href="/estimare" {% if section == "estimare" %}aria-current="page"{% endif %}>{% icon 'chart-no-axes-combined' %}Estimare</a>
+{% if user.manager %}<a href="/import" {% if section == "import" %}aria-current="page"{% endif %}>{% icon 'file-up' %}Importuri</a>{% endif %}
+</nav>
+<details class="profile"><summary aria-label="Cont și echipă"><span class="avatar">{{ user|initials }}</span><span class="who">{{ user.get_full_name|default:user.username }}<small>{{ user.company.name }}</small></span>{% icon 'chevron-down' %}</summary>
+<div class="dropdown">
+<strong>{{ user.company.name }}</strong><small>{% if user.manager %}Administrator{% else %}Operator{% endif %}</small>
+{% if user.manager %}<a href="/echipa">{% icon 'users' %} Echipa mea</a>{% endif %}
+<form method="post" action="/iesire">{% csrf_token %}<button class="plain">{% icon 'log-out' %} Deconectare</button></form>
+</div></details>
+<button class="navtoggle" aria-expanded="false" aria-label="Meniu" aria-controls="nav">{% icon 'menu' %}</button>
+</div></header>
+{% endif %}
+<main class="wrap" id="main">
+{% for m in messages %}<div class="notice {{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+</body></html>

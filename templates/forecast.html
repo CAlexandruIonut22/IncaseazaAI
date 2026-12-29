@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Estimare{% endblock %}{% block main %}
+<div class="pagehead"><div><h1>Estimare pe 30 de zile</h1><div class="date">{% icon 'calendar-days' %} {{ today|date:"j F" }} – {{ end|date:"j F Y" }}</div></div></div>
+<div class="grid"><section class="panel pad breakdown"><div class="line"><h2>Încasări promise</h2><strong>{{ forecast|lei }}</strong></div>
+<p>Adunăm promisiunile din interval, în limita soldului fiecărei facturi. Scădem plățile înregistrate după promisiune.</p>
+{% for day,sum,rows in groups %}<details {% if forloop.first %}open{% endif %}><summary>{{ day|date:"j F Y" }}<b>{{ sum|lei }}</b>{% icon 'chevron-down' %}</summary>
+{% for r in rows %}<a href="/facturi/{{ r.invoice.id }}" class="entry"><span class="avatar {{ r.customer|color }}">{{ r.customer.name|first }}</span><div>{{ r.customer.name }} · {{ r.invoice }}<small>Sold {{ r.balance|lei }}</small></div><b>{{ r.estimate|lei }}</b>{% icon 'chevron-right' %}</a>{% endfor %}</details>
+{% empty %}<div class="empty">Nu există promisiuni eligibile în aceste 30 de zile.</div>{% endfor %}</section>
+<div class="stack">
+{% include 'excluded.html' with title='Promisiuni expirate' rows=late %}
+{% include 'excluded.html' with title='Sume promise în dispută' rows=suspended %}
+{% if later %}{% include 'excluded.html' with title='După cele 30 de zile' rows=later %}{% endif %}
+</div></div>{% endblock %}

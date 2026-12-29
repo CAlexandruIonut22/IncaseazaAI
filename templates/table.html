@@ -1,0 +1,16 @@
+{% load ui %}
+<table class="invoices">
+<thead><tr><th>Client / Factură</th><th>Sold</th><th>Scadență</th><th>Întârziere</th><th>Stare</th><th>Acțiune</th></tr></thead>
+<tbody>{% for r in rows %}
+<tr>
+<td class="client"><div class="flex">
+{% if select and r.eligible %}<input type="checkbox" name="factura" value="{{ r.invoice.id }}" aria-label="Include {{ r.invoice }}" checked>{% endif %}
+<span class="avatar {{ r.customer|color }}">{{ r.customer.name|first|upper }}</span>
+<div><a class="name" href="/clienti/{{ r.customer.id }}">{{ r.customer.name }}</a><a class="number" href="/facturi/{{ r.invoice.id }}">{{ r.invoice }}</a></div></div></td>
+<td class="amount" data-label="Sold">{{ r.balance|lei }}</td>
+<td data-label="Scadență">{{ r.invoice.due|date:"d M Y" }}</td>
+<td data-label="Întârziere">{% if r.days %}{{ r.days }} zi{{ r.days|pluralize:",le" }}{% else %}—{% endif %}</td>
+<td class="status">{% include 'badge.html' %}</td>
+<td class="action">{% if r.eligible and not select %}<a class="btn soft" href="/clienti/{{ r.customer.id }}/mesaj?factura={{ r.invoice.id }}">{% icon 'message-square-text' %}Pregătește mesaj</a>{% else %}<a class="btn plain" href="/facturi/{{ r.invoice.id }}">Vezi factura {% icon 'chevron-right' %}</a>{% endif %}</td>
+</tr>
+{% endfor %}</tbody></table>

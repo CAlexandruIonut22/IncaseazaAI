@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Echipă{% endblock %}{% block main %}
+<div class="pagehead"><h1>Echipa mea</h1></div>
+<div class="grid"><section class="panel pad"><h2>{{ user.company.name }}</h2>
+{% for u in users %}<form class="entry" method="post">{% csrf_token %}<div>{{ u.username }}<small>{% if u.manager %}Administrator{% else %}Operator{% endif %}</small></div>
+{% if u != user %}<button class="secondary" name="toggle" value="{{ u.pk }}">{% if u.is_active %}Dezactivează{% else %}Reactivează{% endif %}</button>{% endif %}</form>{% endfor %}</section>
+<form method="post" class="panel pad stack">{% csrf_token %}<h2>Adaugă utilizator</h2>{{ form.as_div }}<button>Creează cont</button></form></div>{% endblock %}

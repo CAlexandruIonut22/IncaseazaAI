@@ -1,0 +1,15 @@
+.env
+.venv
+.work
+.local
+__pycache__
+staticfiles
+*.dump
+node_modules
+*.ppt*
+.git
+
+.ruff_cache/
+*.zip
+Prezentare/
+**/node_modules

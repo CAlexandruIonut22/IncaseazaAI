@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}{% if full %}Facturi{% else %}Azi{% endif %}{% endblock %}
+{% block main %}
+<div class="pagehead">
+<div><h1>{% if full %}Toate facturile{% else %}Încasări de urmărit{% endif %}</h1>
+<div class="date">{% icon 'calendar-days' %} {{ today|date:"l, j F Y"|capfirst }} {% if demo %}<span class="demo">Demo</span>{% endif %}</div></div>
+{% if user.manager %}<a class="btn" href="/import">{% icon 'upload' %} Importă facturi</a>{% endif %}
+</div>
+{% if not full %}
+<div class="metrics">
+<a class="metric primary" href="/facturi"><div><i>{% icon 'wallet' %}</i>Sold restant</div>
+<strong>{{ overdue|lei }}</strong><small>{{ due_count }} factur{{ due_count|pluralize:"ă restantă,i restante" }}</small></a>
+<a class="metric" href="/estimare"><div><i>{% icon 'calendar-check' %}</i>Promis în 30 de zile</div>
+<strong>{{ forecast|lei }}</strong><small>{{ forecast_count }} promisiun{{ forecast_count|pluralize:"e activă,i active" }}</small>{% icon 'arrow-up-right' %}</a>
+<a class="metric" href="/facturi?stare=dispute"><div><i>{% icon 'circle-alert' %}</i>În dispută</div>
+<strong>{{ disputed|lei }}</strong><small>{{ dispute_count }} factur{{ dispute_count|pluralize:"ă disputată,i disputate" }}</small>{% icon 'arrow-up-right' %}</a>
+</div>
+{% if not calls and not empty %}<p class="notice">Nu ai clienți de contactat azi.{% if next_day %} Următoarea promisiune este pe {{ next_day|date:"j F Y" }}.{% endif %}</p>{% endif %}
+{% endif %}
+<section class="panel ledger">
+<div class="toolbar">
+<h2>{% if full %}Registru{% else %}Facturi restante{% endif %} <span class="count">{{ rows|length }}</span></h2>
+<form class="filter" method="get">
+<label class="search">{% icon 'search' %}<input type="search" aria-label="Caută client sau factură" name="q" placeholder="Caută client sau factură" value="{{ request.GET.q }}"></label>
+<label class="select"><select name="stare" aria-label="Stare"><option value="">Toate stările</option>
+{% for key,label in states.items %}{% if full or key != "paid" and key != "future" %}<option value="{{ key }}" {% if request.GET.stare == key %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>{% icon 'chevron-down' %}</label>
+<label class="select"><select name="zile" aria-label="Zile restante"><option value="">Zile restante</option><option value="1" {% if request.GET.zile == '1' %}selected{% endif %}>1–7 zile</option><option value="8" {% if request.GET.zile == '8' %}selected{% endif %}>8–30 zile</option><option value="31" {% if request.GET.zile == '31' %}selected{% endif %}>Peste 30 zile</option></select>{% icon 'chevron-down' %}</label>
+<noscript><button>Aplică</button></noscript>
+{% if full %}<a class="btn secondary" href="/export?{{ request.GET.urlencode }}">{% icon 'download' %} CSV</a>{% endif %}
+</form></div>
+{% if rows %}{% include 'table.html' %}
+{% elif empty %}<div class="empty">{% icon 'inbox' %}<h2>Registrul este gol</h2><p>Începe cu fișierul de exemplu și verifică datele înainte de import.</p><a class="btn secondary" download href="{% static 'facturi.csv' %}">{% icon 'download' %} Descarcă exemplul CSV</a></div>
+{% else %}<div class="empty"><h2>Nu există facturi în această listă</h2><a href="/facturi">Vezi toate facturile</a></div>{% endif %}
+</section>
+{% endblock %}
